@@ -43,7 +43,7 @@
 
         <div class="summary-item">
             <span>Total Products / Total Sold</span>
-            <strong *ngIf="dashboard!=null">{{dashboard.totalProducts}} / {{dashboard.totalSold}}</strong>
+            <strong *ngIf="dashboard!=null">{{dashboard.totalProducts || 0}} / {{dashboard.totalSold}}</strong>
         </div>
 
         <div class="summary-item">
@@ -51,13 +51,19 @@
             <strong>{{dashboard.totalProducts - dashboard.totalSold}}</strong>
         </div>
         <div class="summary-item">
+            <span>Invested</span>
+            <strong>
+                {{ hideSummary ? '••••••' : (dashboard.stockAmount | currency:'INR') }}
+            </strong>
+        </div>
+        <!-- <div class="summary-item">
             <span>Revenue</span>
             <strong>
                 {{ hideSummary ? '••••••' : (dashboard.revenue | currency:'INR') }}
             </strong>
-        </div>
+        </div> -->
 
-        <div class="summary-item">
+        <!-- <div class="summary-item">
             <span>Profit</span>
             <strong class="text-success">
                 {{ hideSummary ? '••••••' : (dashboard.profit | currency:'INR') }}
@@ -69,7 +75,7 @@
             <strong class="text-danger">
                 {{ hideSummary ? '••••••' : (dashboard.totalExpense | currency:'INR') }}
             </strong>
-        </div>
+        </div> -->
 
 
 
@@ -88,7 +94,7 @@
         <div class="summary-item">
             <span>Additional Expenses</span>
             <strong>
-                {{dashboard.additionalAmount | number:'1.1-1'}}
+                {{dashboard.additionalExpenses | number:'1.1-1'}}
             </strong>
         </div>
         <div class="summary-item">
@@ -163,6 +169,107 @@
         </table>
 
     </div>
+
+
+    <!-- Business Performance -->
+    <div class="chart-card summary-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+
+            <h5>📈 Business Performance</h5>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                <mat-button-toggle-group [value]="selectedPeriod" (change)="onPeriodChange($event.value)"
+                    aria-label="Performance period">
+
+                    <mat-button-toggle value="3months">
+                        3 Months
+                    </mat-button-toggle>
+
+                    <mat-button-toggle value="6months">
+                        6 Months
+                    </mat-button-toggle>
+
+                    <mat-button-toggle value="yearly">
+                        Yearly
+                    </mat-button-toggle>
+
+                </mat-button-toggle-group>
+
+
+            </div>
+
+        </div>
+
+        <!-- Performance Summary -->
+        <div class="row g-3">
+
+            <div style="padding:10px" *ngIf="this.selectedPeriod=='yearly'">
+
+
+                <mat-form-field appearance="outline" class="year-filter " subscriptSizing="dynamic">
+
+                    <mat-label>Year</mat-label>
+
+                    <mat-select [value]="selectedYear" (selectionChange)="onYearChange($event.value)"
+                        panelClass="year-select-panel">
+
+                        <mat-option *ngFor="let year of availableYears" [value]="year.value">
+                            {{ year.label }}
+                        </mat-option>
+
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+
+            <div class="summary-item">
+                <span>Total Turnover</span>
+                <strong> {{performance.totalTurnover | currency:'INR'}}</strong>
+            </div>
+            <div class="summary-item">
+                <span>Net Profit</span>
+                <strong class="text-success"> {{performance.netProfit | currency:'INR'}}</strong>
+            </div>
+
+            <div class="summary-item">
+                <span>Total Expenses</span>
+                <strong class="text-danger"> {{performance.totalExpenses | currency:'INR'}}</strong>
+            </div>
+            <div class="summary-item">
+                <span>Total Exhibitions</span>
+                <strong> {{performance.totalExhibitions}}</strong>
+            </div>
+            <div class="summary-item">
+                <span>Online Orders</span>
+                <strong>{{performance.onlineOrders}}</strong>
+            </div>
+
+            <div class="summary-item">
+                <span>Online Sales</span>
+                <strong>{{performance.onlineSales | currency:'INR'}}</strong>
+            </div>
+
+
+
+
+
+        </div>
+
+        <!-- Performance Chart -->
+        <!-- <div class="mt-4">
+
+            <h6>Monthly Financial Performance</h6>
+
+            <div class="chart-container-large">
+                <canvas id="businessPerformanceChart"></canvas>
+            </div>
+
+        </div> -->
+
+    </div>
+
 
 
 

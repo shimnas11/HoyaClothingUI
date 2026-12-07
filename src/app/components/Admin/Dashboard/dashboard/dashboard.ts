@@ -6,10 +6,18 @@ import { DashboardService } from '../../../../services/dashboard-service';
 import { forkJoin } from 'rxjs';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
+import { BusinessPerformance, InvestmentSummary } from '../../../../models/product.model';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 Chart.register(...registerables);
 @Component({
   selector: 'app-dashboard',
-  imports: [CommonModule, MatIcon, MatProgressBarModule],
+  imports: [CommonModule, MatIcon, MatProgressBarModule, MatButtonToggleModule,
+    MatFormFieldModule, MatSelectModule, MatButtonModule, MatIconModule
+  ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -23,10 +31,37 @@ export class DashboardComponent implements OnInit {
   exhibitions: any[] = [];
   dashboardService = inject(DashboardService);
   dashboard: any;
+  bussinessOverview: any;
+  selectedPeriod: '3months' | '6months' | 'yearly' = '3months';
+
+  selectedYear = 2026;
+
+  availableYears = [
+    { label: 'FY 2026-2027', value: 2027 },
+    { label: 'FY 2025-2026', value: 2026 },
+  ];
+
+  performance: BusinessPerformance = {
+    totalTurnover: 0,
+    netProfit: 0,
+    totalExpenses: 0,
+    totalExhibitions: 0,
+    onlineOrders: 0,
+    onlineSales: 0,
+    exhibitionSales: 0,
+    monthlyPerformance: []
+  };
+
+  investmentSummary: InvestmentSummary = {
+    totalInvestment: 0,
+    totalWithdrawals: 0,
+    netInvestment: 0
+  };
   constructor(private cdr: ChangeDetectorRef, private router: Router) { }
 
   ngOnInit() {
     this.getOverview();
+    this.loadBusinessPerformance();
   }
 
   getOverview() {
@@ -34,6 +69,7 @@ export class DashboardComponent implements OnInit {
       dashboard: this.dashboardService.getDashboardData(),
       hotSellingProducts: this.dashboardService.getHotSellingProducts(),
       exhibitions: this.dashboardService.getExhibitionOverview()
+
     }).subscribe({
 
       next: (result: any) => {
@@ -41,6 +77,8 @@ export class DashboardComponent implements OnInit {
         this.dashboard = result.dashboard;
         this.hotSellingProducts = result.hotSellingProducts;
         this.exhibitions = result.exhibitions;
+        // this.bussinessOverview = result.bussinessOverview;
+        // console.log('bussinessOverview', this.bussinessOverview);
         this.cdr.markForCheck();
         // Create charts after all data is available
         setTimeout(() => {
@@ -49,6 +87,10 @@ export class DashboardComponent implements OnInit {
           this.createFinancialChart();
           this.createHotSellingChart();
           this.createExhibitionChart();
+
+
+
+          this.loadBusinessPerformance();
 
         });
 
@@ -143,7 +185,7 @@ export class DashboardComponent implements OnInit {
 
   detailExhibition(id: any) {
     console.log('id')
-    this.router.navigate(['/details', id]);
+    this.router.navigate(['/exhibitions', id]);
   }
 
 
@@ -164,6 +206,7 @@ export class DashboardComponent implements OnInit {
       data: {
 
         labels: [
+          'Investment',
           'Revenue',
           'Profit',
           'Expense'
@@ -175,12 +218,14 @@ export class DashboardComponent implements OnInit {
             label: 'Amount',
 
             data: [
+              this.dashboard.totalInvested,
               this.dashboard.revenue,
               this.dashboard.profit,
               this.dashboard.totalExpense
             ],
 
             backgroundColor: [
+              '#FFC107',
               '#4CAF50',
               '#2196F3',
               '#F44336'
@@ -432,5 +477,60 @@ export class DashboardComponent implements OnInit {
     return Math.min(margin, 100);
 
   }
+  onPeriodChange(period: '3months' | '6months' | 'yearly') {
 
+    this.selectedPeriod = period;
+
+    this.loadBusinessPerformance();
+
+  }
+
+  onYearChange(year: number) {
+
+    this.selectedYear = year;
+
+    this.loadBusinessPerformance();
+
+  }
+  loadBusinessPerformance() {
+
+    this.dashboardService.getBusinessPerformance(
+      this.selectedPeriod,
+      this.selectedPeriod === 'yearly'
+        ? this.selectedYear
+        : 2026
+    ).subscribe({
+      next: (response) => {
+
+        this.performance = response;
+
+        this.bussinessOverview = response;
+        this.cdr.markForCheck();
+
+      },
+      error: (error) => {
+        console.error('Unable to load business performance', error);
+      }
+    });
+
+  }
+
+  loadInvestmentSummary() {
+
+    // this.dashboardService.getInvestmentSummary().subscribe({
+    //   next: (response) => {
+    //     this.investmentSummary = response;
+    //   },
+    //   error: (error) => {
+    //     console.error('Unable to load investment summary', error);
+    //   }
+    // });
+
+  }
+
+  addInvestment() {
+
+    // Open the Add Investment Angular Material dialog.
+
+  }
 }

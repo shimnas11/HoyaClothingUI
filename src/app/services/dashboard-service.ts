@@ -22,4 +22,7 @@ export class DashboardService {
   getExhibitionOverview(): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/dashboard/getExhibitionOverview`);
   }
+  getBusinessPerformance(period: string, year?: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/dashboard/getBusinessPerformance?period=${period}&year=${year}`);
+  }
 }

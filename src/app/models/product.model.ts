@@ -21,3 +21,27 @@ export interface CreateDamage {
     remarks?: string;
     adjustmentType: string;
 }
+
+export interface BusinessPerformance {
+    totalTurnover: number;
+    netProfit: number;
+    totalExpenses: number;
+    totalExhibitions: number;
+    onlineOrders: number;
+    onlineSales: number;
+    exhibitionSales: number;
+    monthlyPerformance: MonthlyPerformance[];
+}
+
+export interface MonthlyPerformance {
+    month: string;
+    turnover: number;
+    expenses: number;
+    profit: number;
+}
+
+export interface InvestmentSummary {
+    totalInvestment: number;
+    totalWithdrawals: number;
+    netInvestment: number;
+}
